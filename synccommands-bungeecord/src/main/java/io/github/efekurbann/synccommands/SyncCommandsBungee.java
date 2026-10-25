@@ -22,7 +22,6 @@ import io.github.efekurbann.synccommands.util.UpdateChecker;
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.plugin.Plugin;
 import net.md_5.bungee.config.Configuration;
-import org.bstats.bungeecord.Metrics;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -69,8 +68,6 @@ public final class SyncCommandsBungee extends Plugin {
 
         this.getProxy().getPluginManager().registerCommand(this, new BSyncCommand(this));
         this.getProxy().getPluginManager().registerListener(this, new CommandListener(this));
-
-        new Metrics(this, 14139);
 
         // some forks sends ugly messages on initialization
         // so we will check updates after 3 seconds

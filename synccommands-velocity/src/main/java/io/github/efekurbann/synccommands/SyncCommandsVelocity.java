@@ -28,9 +28,8 @@ import io.github.efekurbann.synccommands.objects.server.Server;
 import io.github.efekurbann.synccommands.scheduler.Scheduler;
 import io.github.efekurbann.synccommands.scheduler.impl.VelocityScheduler;
 import io.github.efekurbann.synccommands.util.UpdateChecker;
-import ninja.leaping.configurate.ConfigurationNode;
-import ninja.leaping.configurate.objectmapping.ObjectMappingException;
-import org.bstats.velocity.Metrics;
+import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.serialize.SerializationException;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -50,7 +49,6 @@ public class SyncCommandsVelocity {
     private final ProxyServer proxyServer;
     private final org.slf4j.Logger pluginLogger;
     private final Path dataDirectory;
-    private final Metrics.Factory metricsFactory;
     private final PluginDescription description;
     private final ConsoleExecutor consoleExecutor = new VelocityExecutor(this);
     private final Map<String, Server> servers = new HashMap<>();
@@ -67,11 +65,10 @@ public class SyncCommandsVelocity {
 
     @Inject
     public SyncCommandsVelocity(ProxyServer server, org.slf4j.Logger logger, @DataDirectory Path dataDirectory,
-                                Metrics.Factory metricsFactory, PluginDescription description) {
+                                PluginDescription description) {
         this.proxyServer = server;
         this.pluginLogger = logger;
         this.dataDirectory = dataDirectory;
-        this.metricsFactory = metricsFactory;
         this.description = description;
     }
 
@@ -100,8 +97,6 @@ public class SyncCommandsVelocity {
 
         this.getLogger().info("Setting up groups...");
         setupGroups();
-
-        metricsFactory.make(this, 15759);
 
         new UpdateChecker(description.getVersion().orElse("unknown"), logger, scheduler).checkUpdates();
 
@@ -209,7 +204,7 @@ public class SyncCommandsVelocity {
                 for (String s : node.getValue().getList(TypeToken.of(String.class))) {
                     servers.add(this.servers.get(s));
                 }
-            } catch (ObjectMappingException e) {
+            } catch (SerializationException e) {
                 e.printStackTrace();
             }
 

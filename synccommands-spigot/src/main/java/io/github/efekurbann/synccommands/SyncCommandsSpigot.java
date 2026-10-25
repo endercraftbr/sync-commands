@@ -18,8 +18,8 @@ import io.github.efekurbann.synccommands.objects.server.MQServer;
 import io.github.efekurbann.synccommands.objects.server.Server;
 import io.github.efekurbann.synccommands.scheduler.Scheduler;
 import io.github.efekurbann.synccommands.scheduler.impl.BukkitScheduler;
+import io.github.efekurbann.synccommands.scheduler.impl.FoliaScheduler;
 import io.github.efekurbann.synccommands.util.UpdateChecker;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -39,12 +39,31 @@ public final class SyncCommandsSpigot extends JavaPlugin {
     private final Map<String, Set<Server>> groups = new HashMap<>();
     // we will store the names instead of uuids
     private final Cache<String, String> autoSyncMode = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
-    private final Scheduler scheduler = new BukkitScheduler(this);
+    private final Scheduler scheduler;
     private final Logger logger = new BukkitLogger(this);
+    private final boolean folia;
     private UpdateChecker updateChecker;
     private Messaging messaging;
     private Server server;
     private boolean connectedSuccessfully;
+
+    public SyncCommandsSpigot() {
+        this.folia = isFolia();
+        this.scheduler = folia ? new FoliaScheduler(this) : new BukkitScheduler(this);
+    }
+
+    /**
+     * Checks if the server is running Folia.
+     * @return true if running on Folia, false otherwise
+     */
+    private static boolean isFolia() {
+        try {
+            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
 
     @Override
     public void onEnable() {
@@ -73,7 +92,9 @@ public final class SyncCommandsSpigot extends JavaPlugin {
         this.getCommand("sync").setExecutor(new SyncCommand(this));
         this.getServer().getPluginManager().registerEvents(new CommandListener(this), this);
 
-        new Metrics(this, 14138);
+        if (folia) {
+            this.getLogger().info("Folia detected! Using Folia scheduler.");
+        }
 
         (updateChecker = new UpdateChecker(this.getDescription().getVersion(), logger, scheduler)).checkUpdates();
 
